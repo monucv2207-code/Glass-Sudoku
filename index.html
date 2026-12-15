@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Glass Sudoku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e1a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glass Sudoku">
+<style>
+:root{--g:rgba(255,255,255,.08);--gb:rgba(255,255,255,.17);--tx:#f4f1ec;--mu:#a3b3b8;--am:#ffb86b;--co:#ff7a90;--te:#5eead4;--er:#ff6b6b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%}
+body{background:#0e1a1f;color:var(--tx);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;justify-content:center;touch-action:manipulation}
+.bg i{position:fixed;border-radius:50%;filter:blur(70px);animation:f 20s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:60vmax;height:60vmax;background:#f59e0b;opacity:.4;top:-24vmax;left:-18vmax}
+.bg i:nth-child(2){width:55vmax;height:55vmax;background:#0f9d8f;opacity:.55;bottom:-20vmax;right:-18vmax;animation-delay:-7s}
+.bg i:nth-child(3){width:38vmax;height:38vmax;background:#fb7185;opacity:.35;top:38%;left:35%;animation-delay:-13s}
+@keyframes f{to{transform:translate(9vmax,-7vmax) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.bg i{animation:none}}
+main{position:relative;z-index:1;width:100%;max-width:520px;height:100dvh;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
+.glass{background:var(--g);border:1px solid var(--gb);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
+h1{font-size:1.75rem;font-weight:300;letter-spacing:.01em;padding-top:6px;background:linear-gradient(90deg,var(--am),var(--co) 55%,var(--te));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{display:flex;gap:8px;width:100%}
+.bar .glass{flex:1;border-radius:14px;padding:7px 4px;text-align:center;font-size:.72rem;color:var(--mu)}
+.bar b{display:block;font-size:1.05rem;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+#board{width:min(100%,max(290px,calc(100dvh - 360px)),480px);aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);border-radius:22px;padding:6px;overflow:hidden;position:relative}
+.c{position:relative;display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,5.4vw,1.9rem);font-weight:500;border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:background .15s;color:#9ff3e4}
+.c.g{color:var(--tx);font-weight:700}
+.c.r3{border-right:2px solid rgba(255,255,255,.3)}.c.b3{border-bottom:2px solid rgba(255,255,255,.3)}
+.c.p{background:rgba(255,255,255,.08)}
+.c.m{background:rgba(94,234,212,.24)}
+.c.s{background:rgba(255,184,107,.38);box-shadow:inset 0 0 0 2px var(--am),0 0 20px rgba(255,184,107,.55);z-index:1;animation:pop .4s cubic-bezier(.34,1.6,.5,1)}
+.c.e{color:var(--er);background:rgba(255,107,107,.2)}
+.n{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(.5rem,2.3vw,.72rem);color:var(--mu);font-weight:400;padding:1px}
+.n span{display:flex;align-items:center;justify-content:center}
+button{font:inherit;color:var(--tx);cursor:pointer;border:1px solid var(--gb);background:var(--g);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.34,1.7,.5,1),background .2s}
+button:active{transform:scale(.9);transition:transform .08s}
+button u{text-decoration:none}
+.tools{display:flex;gap:7px;width:100%}
+.tools button{flex:1;padding:11px 0;font-size:.78rem}
+.tools button.on{background:linear-gradient(135deg,rgba(255,184,107,.45),rgba(255,122,144,.4));border-color:var(--am)}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:100%}
+.pad button{padding:0;aspect-ratio:3/4;font-size:1.35rem;font-weight:600;position:relative}
+.pad button em{position:absolute;bottom:3px;left:0;right:0;font-size:.55rem;color:var(--mu);font-style:normal}
+.pad button.d{opacity:.25;pointer-events:none}
+footer{margin-top:auto;font-size:.72rem;color:var(--mu)}
+#ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(6,12,15,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#ov.show{display:flex}
+.card{width:min(86vw,340px);border-radius:26px;padding:24px 20px;text-align:center}
+.card h2{font-weight:300;font-size:1.5rem;margin-bottom:6px}
+.card p{color:var(--mu);font-size:.9rem}
+.card button{display:block;width:100%;margin-top:10px;padding:13px;font-weight:600}
+.card button.pri{background:linear-gradient(135deg,var(--am),var(--co));color:#1a1210;border:0}
+@keyframes pop{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.rp{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,.16) 50%,transparent 72%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45),0 0 14px rgba(255,255,255,.25);animation:rp .8s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes rp{to{transform:scale(var(--k,8));opacity:0}}
+button::after,#board::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.42),rgba(255,255,255,.12) 35%,transparent 62%);opacity:0;transition:opacity .45s}
+button:active::after,#board.dn::after{opacity:1;transition:opacity .05s}
+@media(prefers-reduced-motion:reduce){.rp{display:none}.c.s{animation:none}}
+.top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.top h1{font-size:clamp(1.15rem,6.2vw,1.75rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top div{display:flex;gap:6px}.top button{padding:7px 11px;font-size:.75rem;border-radius:12px}
+input{font:inherit;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);text-align:center;user-select:text;-webkit-user-select:text;outline:none}
+input:focus{border-color:var(--am)}
+.card{max-height:84dvh;overflow:auto}.card p+p{margin-top:8px}
+.by{margin-top:16px;color:var(--am)}
+.bd{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.bd span{font-size:.72rem;padding:5px 10px;border-radius:99px;border:1px solid var(--gb);color:var(--mu);opacity:.55}
+.bd span.on{opacity:1;color:var(--tx);border-color:var(--am);background:rgba(255,184,107,.18)}
+#to{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 18px;border-radius:99px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+#to.on{opacity:1}
+.top button#gd{padding:7px 0;width:32px;font-weight:700}
+.gd{text-align:left;font-size:.86rem;line-height:1.45}
+.gd h3{font-size:.95rem;font-weight:600;margin:14px 0 3px;color:var(--am)}
+.gd h3:first-child{margin-top:0}.gd p{color:var(--tx);opacity:.88}
+button{transition:transform .5s cubic-bezier(.34,1.7,.5,1),background .2s,box-shadow .25s,border-color .2s}
+.bar .glass{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.34,1.6,.5,1),background .3s}
+.bar .glass::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .3s}
+.bd span{transition:transform .25s,opacity .25s}
+@media(hover:hover){
+button:hover:not(:active){transform:translateY(-2px);border-color:rgba(255,255,255,.38);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 18px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.3)}
+button:hover:not(:active):not(.on):not(.pri){background:rgba(255,255,255,.16)}
+button:hover:not(:active)::after,#board:hover:not(.dn)::after{opacity:.5;transition:opacity .25s}
+.bar .glass:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.bar .glass:hover::after{opacity:.5}
+.c:not(.s):not(.m):not(.e):hover{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#board:hover{border-color:rgba(255,255,255,.34)}
+.bd span:hover{opacity:1;transform:translateY(-1px)}
+}
+</style></head><body>
+<div class="bg"><i></i><i></i><i></i></div>
+<main>
+<div class="top"><h1 id="ttl"></h1><div><button id="gd" aria-label="User guide">?</button><button id="st">Stats</button><button id="se">Settings</button></div></div>
+<div class="bar"><div class="glass">Level<b id="lv"></b></div><div class="glass">Time<b id="tm">00:00</b></div><div class="glass">Mistakes<b id="ms">0</b></div></div>
+<div id="board" class="glass"></div>
+<div class="tools"><button id="un">Undo</button><button id="er">Erase</button><button id="nt"><u>Notes Off</u></button><button id="hn">Hint</button><button id="nw">New</button></div>
+<div class="pad" id="pad"></div>
+</main>
+<div id="to" class="glass"></div>
+<div id="ov"><div class="card glass" id="cd"></div></div>
+<script>
+const $=s=>document.querySelector(s),B=$('#board'),K='monu-sudoku-v1',cells=[];
+const bx=i=>(i/27|0)*3+(i%9/3|0),cap=s=>s[0].toUpperCase()+s.slice(1);
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+let S,sel=-1,note=false,ov=false,RNG=Math.random,NM='',ST={won:0,streak:0,bestStreak:0,last:'',days:{},best:{},badges:{}};
+try{NM=localStorage.getItem('mcv-name')||'';Object.assign(ST,JSON.parse(localStorage.getItem('mcv-stats')))}catch(e){}
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=a=>{for(let i=a.length;i>1;){const j=RNG()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function solve(g,lim,rnd){
+ const r=Array(9).fill(0),c=Array(9).fill(0),b=Array(9).fill(0);let n=0;
+ for(let i=0;i<81;i++)if(g[i]){const m=1<<g[i];r[i/9|0]|=m;c[i%9]|=m;b[bx(i)]|=m}
+ const go=()=>{
+  let k=-1,bm=0,bc=10;
+  for(let i=0;i<81&&bc>1;i++)if(!g[i]){const m=~(r[i/9|0]|c[i%9]|b[bx(i)])&1022;let t=m,q=0;while(t){q++;t&=t-1}if(q<bc){bc=q;k=i;bm=m}}
+  if(k<0){n++;return n>=lim}
+  if(!bc)return false;
+  const R=k/9|0,C=k%9,X=bx(k),ds=[];
+  for(let d=1;d<10;d++)if(bm>>d&1)ds.push(d);
+  if(rnd)shuf(ds);
+  for(const d of ds){const m=1<<d;g[k]=d;r[R]|=m;c[C]|=m;b[X]|=m;if(go())return true;g[k]=0;r[R]&=~m;c[C]&=~m;b[X]&=~m}
+  return false};
+ go();return n}
+function gen(d,seed){
+ seed=seed||(Math.random()*2147483646|0)+1;RNG=mul(seed);
+ const s=Array(81).fill(0);solve(s,1,1);
+ const p=s.slice(),t={easy:40,medium:32,hard:26}[d];let cl=81;
+ for(const i of shuf([...Array(81).keys()])){if(cl<=t)break;const v=p[i];p[i]=0;if(solve(p.slice(),2)==1)cl--;else p[i]=v}
+ RNG=Math.random;return{sol:s,giv:p.map(x=>x>0),cur:p.slice(),nt:Array(81).fill(0),mist:0,sec:0,hints:0,d,hist:[],done:0,seed,mode:'free'}}
+const peers=(i,f)=>{for(let j=0;j<81;j++)if(j!=i&&((j/9|0)==(i/9|0)||j%9==i%9||bx(j)==bx(i)))f(j)};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const bt=()=>{try{return JSON.parse(localStorage.getItem('monu-best'))||{}}catch(e){return{}}};
+for(let i=0;i<81;i++){const e=document.createElement('div');e.dataset.b=(i%9%3==2&&i%9<8?'r3 ':'')+((i/9|0)%3==2&&i<72?'b3':'');e.onclick=()=>{sel=i;render()};B.append(e);cells.push(e)}
+for(let d=1;d<10;d++){const b=document.createElement('button');b.innerHTML=d+'<em></em>';b.onclick=()=>put(d);$('#pad').append(b)}
+function render(){
+ const v=sel>=0?S.cur[sel]:0,R=sel/9|0,C=sel%9;
+ cells.forEach((e,i)=>{
+  const x=S.cur[i];let c='c '+e.dataset.b;
+  if(S.giv[i])c+=' g';
+  if(i==sel)c+=' s';
+  else if(sel>=0&&x&&x==v)c+=' m';
+  else if(sel>=0&&((i/9|0)==R||i%9==C||bx(i)==bx(sel)))c+=' p';
+  if(x&&x!=S.sol[i])c+=' e';
+  e.className=c;
+  e.innerHTML=x?x:S.nt[i]?'<div class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>'<span>'+(S.nt[i]>>d&1?d:'')+'</span>').join('')+'</div>':''});
+ [...$('#pad').children].forEach((b,j)=>{const n=S.cur.filter((x,i)=>x==j+1&&x==S.sol[i]).length;b.querySelector('em').textContent=9-n;b.classList.toggle('d',n>=9)});
+ $('#nt').classList.toggle('on',note);$('#nt u').textContent='Notes '+(note?'On':'Off');
+ $('#lv').textContent=S.mode=='daily'?'Daily':cap(S.d);$('#ms').textContent=S.mist;$('#tm').textContent=fmt(S.sec);save()}
+function put(d){
+ const i=sel;if(i<0||S.giv[i]||S.done||S.cur[i]==S.sol[i]||(note&&S.cur[i]))return;
+ S.hist.push([i,S.cur[i],S.nt[i]]);
+ if(note)S.nt[i]^=1<<d;
+ else{S.cur[i]=d;S.nt[i]=0;if(d!=S.sol[i])S.mist++;else peers(i,j=>S.nt[j]&=~(1<<d))}
+ render();if(!note&&d==S.sol[i])waves(i);chk()}
+function chk(){
+ if(S.cur.some((x,i)=>x!=S.sol[i]))return;
+ S.done=1;save();wave([...Array(81).keys()],1);
+ const k=S.d,bd=k=>{ST.badges[k]=1};ST.won++;
+ if(!S.hints&&(!ST.best[k]||S.sec<ST.best[k]))ST.best[k]=S.sec;
+ bd('first');if(!S.hints&&!S.mist)bd('flawless');if(k=='hard')bd('hard');if(S.vs)bd('rival');
+ if(S.mode=='daily'&&!ST.days[S.day]){ST.days[S.day]=S.sec;ST.streak=ST.last==ds(Date.now()-864e5)?ST.streak+1:1;ST.last=S.day;ST.bestStreak=Math.max(ST.bestStreak,ST.streak);if(ST.streak>=3)bd('s3');if(ST.streak>=7)bd('s7')}
+ saveST();
+ setTimeout(()=>{const vs=S.vs?'<p>'+(S.sec<S.vs.t?'You beat ':'You missed ')+esc(S.vs.n||'your friend')+'’s time of '+fmt(S.vs.t)+'.</p>':'';
+  show('<h2>Solved</h2><p>Time '+fmt(S.sec)+', mistakes '+S.mist+(ST.best[k]?', best '+fmt(ST.best[k]):'')+'</p>'+vs+(S.mode=='daily'?'<p>Daily streak: '+ST.streak+'</p><button class="pri" data-a="share">Share result</button>':S.seed?'<button class="pri" data-a="chal">Challenge a friend</button>':'')+'<button data-m="1">New game</button>')},1500)}
+function show(h){$('#cd').innerHTML=h;$('#ov').classList.add('show');ov=true}
+function hide(){$('#ov').classList.remove('show');ov=false}
+function menu(){const dn=ST.days[ds(Date.now())];show('<h2>New game</h2><p>Choose a level</p><button class="pri" data-a="daily">Daily puzzle'+(dn?' (done)':'')+'</button>'+['easy','medium','hard'].map(d=>'<button data-d="'+d+'">'+cap(d)+'</button>').join('')+(S&&!S.done?'<button data-d="">Keep playing</button>':''))}
+function start(d){show('<h2>Shuffling the grid</h2>');setTimeout(()=>{S=gen(d);sel=-1;note=false;hide();render()},40)}
+const ACT={x:hide,stats:statsView,set:setView,daily:startDaily,share:()=>share(dailyText()),chal:()=>share(chalText()),name:()=>{NM=$('#nm').value.trim().slice(0,12);try{localStorage.setItem('mcv-name',NM)}catch(e){}title();hide()}};
+$('#cd').onclick=e=>{const t=e.target.dataset;if(t.m!==undefined)menu();else if(t.a&&ACT[t.a])ACT[t.a]();else if(t.d==='')hide();else if(t.d)start(t.d)};
+$('#gd').onclick=guideView;$('#st').onclick=statsView;$('#se').onclick=setView;
+$('#nw').onclick=menu;
+$('#nt').onclick=()=>{note=!note;render()};
+$('#un').onclick=()=>{const h=S.hist.pop();if(!h||S.done)return;[sel,S.cur[sel],S.nt[sel]]=h;render()};
+$('#er').onclick=()=>{const i=sel;if(i<0||S.done||S.cur[i]==S.sol[i])return;S.hist.push([i,S.cur[i],S.nt[i]]);S.cur[i]=0;S.nt[i]=0;render()};
+$('#hn').onclick=()=>{
+ if(S.done)return;let t=sel;
+ if(t<0||S.cur[t]==S.sol[t])t=S.cur.findIndex((x,i)=>x!=S.sol[i]);
+ if(t<0)return;
+ S.hist.push([t,S.cur[t],S.nt[t]]);S.cur[t]=S.sol[t];S.nt[t]=0;S.hints++;
+ peers(t,j=>S.nt[j]&=~(1<<S.sol[t]));sel=t;render();waves(t);chk()};
+addEventListener('keydown',e=>{
+ if(ov)return;
+ if(/^[1-9]$/.test(e.key))put(+e.key);
+ else if(['Backspace','Delete','0'].includes(e.key))$('#er').click();
+ else if(e.key=='n')$('#nt').click();
+ else if(e.key.startsWith('Arrow')){e.preventDefault();const d={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];sel=Math.max(0,Math.min(80,(sel<0?40:sel)+d));render()}});
+setInterval(()=>{if(S&&!S.done&&!ov&&!document.hidden){S.sec++;$('#tm').textContent=fmt(S.sec);if(S.sec%5==0)save()}},1000);
+const ds=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hs=s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),who=()=>NM||'Someone',URL0=location.origin+location.pathname;
+const saveST=()=>{try{localStorage.setItem('mcv-stats',JSON.stringify(ST))}catch(e){}};
+const toast=t=>{const e=$('#to');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+async function share(t){try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch(e){}}
+const dailyText=()=>who()+'’s daily Sudoku, '+S.day+'\nSolved in '+fmt(S.sec)+', '+S.mist+' mistakes, '+S.hints+' hints\nStreak: '+ST.streak+' days\nPlay: '+URL0;
+const chalText=()=>who()+' solved a '+S.d+' Sudoku in '+fmt(S.sec)+'. Can you beat it?\n'+URL0+'#c='+S.seed.toString(36)+'.'+S.d+'.'+S.sec+'.'+encodeURIComponent(NM);
+const BD={first:'First solve',flawless:'Flawless, no mistakes or hints',hard:'Hard cracked',s3:'3-day streak',s7:'7-day streak',rival:'Took a challenge'};
+function title(){$('#ttl').textContent=NM?NM+'’s Sudoku':'Glass Sudoku'}
+function statsView(){const y=ST.last==ds(Date.now())||ST.last==ds(Date.now()-864e5)?ST.streak:0;
+ show('<h2>Your stats</h2><p>Solved '+ST.won+'. Daily streak '+y+', best '+ST.bestStreak+'.</p><p>Best times: '+['easy','medium','hard'].map(k=>cap(k)+' '+(ST.best[k]?fmt(ST.best[k]):'none')).join(', ')+'</p><div class="bd">'+Object.keys(BD).map(k=>'<span class="'+(ST.badges[k]?'on':'')+'">'+BD[k]+'</span>').join('')+'</div><button data-a="x">Close</button>')}
+function guideView(){show('<h2>User guide</h2><div class="gd">'+
+'<h3>The goal</h3><p>Fill the grid so every row, every column and every 3 by 3 box contains the digits 1 to 9 once.</p>'+
+'<h3>Playing</h3><p>Tap a cell, then tap a number below the grid. A wrong number turns red and adds a mistake. Correct numbers lock in place. The small count under each digit shows how many of it are still missing.</p>'+
+'<h3>Buttons</h3><p>Notes: turn it on, then tap numbers to pencil in possibilities.<br>Undo: takes back your last move (mistakes already counted stay).<br>Erase: clears a wrong number or your notes.<br>Hint: fills the selected cell, or the first wrong or empty cell. A game with hints does not set a best time.<br>New: starts a new game.</p>'+
+'<h3>Levels</h3><p>Easy gives you the most starting numbers, Hard the fewest.</p>'+
+'<h3>Daily puzzle</h3><p>Everyone gets the same Medium puzzle each day. Solve it on consecutive days to build your streak, then share your result.</p>'+
+'<h3>Challenge a friend</h3><p>After you solve a puzzle, tap Challenge a friend. Your friend opens the link, plays the same puzzle and tries to beat your time.</p>'+
+'<h3>Stats and badges</h3><p>Stats shows your solves, streaks, best times and six badges to earn. Everything is saved on your phone.</p>'+
+'<h3>Your name</h3><p>In Settings you can put your own name in the title.</p>'+
+'<h3>Install on your phone</h3><p>Android: open the game link in Chrome, open the menu and choose Install app or Add to Home screen. iPhone: open it in Safari, tap Share, then Add to Home Screen. After the first load it works without internet.</p>'+
+'<h3>About</h3><p>Built by MCV.</p></div><button data-a="x">Close</button>')}
+function setView(){show('<h2>Settings</h2><p>Your name appears in the title</p><input id="nm" maxlength="12" placeholder="Your name" value="'+esc(NM)+'"><button class="pri" data-a="name">Save name</button><p class="by">Built by MCV</p><button data-a="x">Close</button>')}
+function wave(l,diag){l.forEach((j,k)=>cells[j].animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.2)',filter:'brightness(2.2) saturate(1.4)',boxShadow:'0 0 24px rgba(94,234,212,.95)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:650,delay:(diag?(j/9|0)+j%9:k)*55,easing:'ease-in-out'}))}
+function waves(i){const R=i/9|0,C=i%9,X=bx(i),A=[...Array(9).keys()];
+ [A.map(k=>R*9+k),A.map(k=>k*9+C),[...Array(81).keys()].filter(j=>bx(j)==X)].forEach(u=>{if(u.every(j=>S.cur[j]==S.sol[j]))wave(u)})}
+function startDaily(){const d=ds(Date.now());show('<h2>Shuffling the grid</h2>');setTimeout(()=>{S=gen('medium',hs(d));S.mode='daily';S.day=d;sel=-1;note=false;hide();render()},40)}
+function ripple(el,e,k){const r=el.getBoundingClientRect();for(const dl of[0,.12]){const x=document.createElement('span');x.className='rp';x.style.cssText='left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px;--k:'+(dl?k*.7:k)+';animation-delay:'+dl+'s'+(dl?';opacity:.6':'');el.append(x);setTimeout(()=>x.remove(),1000)}}
+addEventListener('pointerdown',e=>{
+ const el=e.target.closest('button')||e.target.closest('#board');if(!el||ov&&!e.target.closest('#cd'))return;
+ const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px');
+ ripple(el,e,el==B?7:el.closest('.pad')?6:10);if(el==B)B.classList.add('dn');if(navigator.vibrate)navigator.vibrate(8)},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const el=e.target.closest('button,#board,.bar>div');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>B.classList.remove('dn')));
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.sol)S=gen('easy');
+const m=location.hash.match(/^#c=([a-z0-9]+)\.(easy|medium|hard)\.(\d+)\.(.*)$/);
+if(m){history.replaceState(null,'',location.pathname);let n='';try{n=decodeURIComponent(m[4]).slice(0,12)}catch(e){}S=gen(m[2],parseInt(m[1],36));S.mode='chal';S.vs={n,t:+m[3]}}
+title();render();
+if(m)show('<h2>'+esc(S.vs.n||'A friend')+' challenged you</h2><p>Solve this '+S.d+' puzzle faster than '+fmt(S.vs.t)+'.</p><button class="pri" data-a="x">Start</button>');else if(S.done)menu();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
