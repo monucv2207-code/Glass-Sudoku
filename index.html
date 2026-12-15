@@ -218,7 +218,7 @@ function waves(i){const R=i/9|0,C=i%9,X=bx(i),A=[...Array(9).keys()];
 function startDaily(){const d=ds(Date.now());show('<h2>Shuffling the grid</h2>');setTimeout(()=>{S=gen('medium',hs(d));S.mode='daily';S.day=d;sel=-1;note=false;hide();render()},40)}
 function ripple(el,e,k){const r=el.getBoundingClientRect();for(const dl of[0,.12]){const x=document.createElement('span');x.className='rp';x.style.cssText='left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px;--k:'+(dl?k*.7:k)+';animation-delay:'+dl+'s'+(dl?';opacity:.6':'');el.append(x);setTimeout(()=>x.remove(),1000)}}
 addEventListener('pointerdown',e=>{
- const el=e.target.closest('button')||e.target.closest('#board');if(!el||ov&&!e.target.closest('#cd'))return;
+ const el=e.target.closest('button')||e.target.closest('#board');if(!el||ov&&!e.target.closest('#cd'))return;if(el==B&&e.pointerType!='mouse')return;
  const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px');
  ripple(el,e,el==B?7:el.closest('.pad')?6:10);if(el==B)B.classList.add('dn');if(navigator.vibrate)navigator.vibrate(8)},{passive:true});
 addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const el=e.target.closest('button,#board,.bar>div');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
